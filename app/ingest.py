@@ -3,18 +3,39 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-DEFS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+FUNCS = (ast.FunctionDef, ast.AsyncFunctionDef)
+DEFS = (*FUNCS, ast.ClassDef)
 
 
 def calls(node):
     found = set()
-    for c in ast.walk(node):
-        if isinstance(c, ast.Call):
-            f = c.func
-            name = getattr(f, "id", None) or getattr(f, "attr", None)
-            if name:
-                found.add(name)
+    todo = [node]
+    while todo:
+        n = todo.pop()
+        if isinstance(n, ast.Call):
+            f = n.func
+            if isinstance(f, ast.Name):
+                found.add(f.id)
+            elif isinstance(f, ast.Attribute):
+                own = getattr(f.value, "id", None) in ("self", "cls")
+                found.add(("self." if own else ".") + f.attr)
+        kids = ast.iter_child_nodes(n)
+        if isinstance(node, ast.ClassDef):
+            kids = [c for c in kids if not isinstance(c, DEFS)]
+        todo.extend(kids)
     return sorted(found)
+
+
+def source(node, lines):
+    skip = set()
+    if isinstance(node, ast.ClassDef):
+        for c in ast.walk(node):
+            if c is not node and isinstance(c, DEFS):
+                top = min([c.lineno] + [d.lineno for d in c.decorator_list])
+                skip.update(range(top, c.end_lineno + 1))
+    return "\n".join(
+        lines[i - 1] for i in range(node.lineno, node.end_lineno + 1) if i not in skip
+    )
 
 
 def parse(path, root):
@@ -23,14 +44,24 @@ def parse(path, root):
         tree = ast.parse(src)
     except (SyntaxError, ValueError, OSError):
         return []
+    lines = src.split("\n")
     imports = [ast.unparse(n) for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom))]
+    owner = {
+        c: p.name
+        for p in ast.walk(tree)
+        if isinstance(p, ast.ClassDef)
+        for c in p.body
+        if isinstance(c, FUNCS)
+    }
     return [
         {
             "name": n.name,
+            "kind": "class" if isinstance(n, ast.ClassDef) else "function",
+            "cls": owner.get(n, ""),
             "file": path.relative_to(root).as_posix(),
             "start": n.lineno,
             "end": n.end_lineno,
-            "code": ast.get_source_segment(src, n),
+            "code": source(n, lines),
             "imports": imports,
             "calls": calls(n),
         }

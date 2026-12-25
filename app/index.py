@@ -19,6 +19,8 @@ def index(url, chunks):
             metadatas=[
                 {
                     "name": c["name"],
+                    "kind": c["kind"],
+                    "cls": c["cls"],
                     "file": c["file"],
                     "start": c["start"],
                     "end": c["end"],
@@ -29,8 +31,3 @@ def index(url, chunks):
             ],
         )
     return rid
-
-
-def search(rid, query, k=5):
-    res = db.get_collection(rid).query(query_texts=[query], n_results=k)
-    return [{**m, "code": d} for m, d in zip(res["metadatas"][0], res["documents"][0])]

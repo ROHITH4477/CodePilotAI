@@ -3,8 +3,9 @@ import subprocess
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
-from .index import index, search
+from .index import index
 from .ingest import ingest
+from .retrieve import search
 
 app = FastAPI(title="CodePilot AI")
 
