@@ -4,6 +4,8 @@ from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from .analyze import LLMError, analyze
+from .github import LINK, GitHubError
+from .github import review as review_change
 from .index import db, index
 from .ingest import ingest
 from .retrieve import search
@@ -31,6 +33,10 @@ class Fix(BaseModel):
     issue: str
     old: str = Field(min_length=1)
     new: str
+
+
+class Change(BaseModel):
+    url: str = Field(pattern=LINK, examples=["https://github.com/owner/repo/pull/1"])
 
 
 @app.post("/repos")
@@ -77,4 +83,12 @@ def check_fix(rid: str, fix: Fix):
     try:
         return verify(url, **fix.model_dump())
     except (LLMError, SandboxError) as e:
+        raise HTTPException(e.code, str(e))
+
+
+@app.post("/review")
+def check_change(change: Change):
+    try:
+        return review_change(change.url)
+    except (LLMError, GitHubError) as e:
         raise HTTPException(e.code, str(e))
