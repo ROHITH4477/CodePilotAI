@@ -31,6 +31,11 @@ def retry(func, *args, **kw):
             time.sleep(60)
 
 
+def prove(before, **fix):
+    shutil.rmtree(before.parent / "after", ignore_errors=True)
+    return sandbox.prove(before, **fix)
+
+
 def write(folder, code):
     folder.mkdir()
     (folder / "m.py").write_text(code, encoding="utf-8")
@@ -75,13 +80,19 @@ def trial(item, mode):
         if mode == "with":
             first = {k: issues[0][k] for k in ("file", "name", "line", "issue", "old", "new")}
             try:
-                row["verdict"] = retry(sandbox.prove, before, **first)["verdict"]
+                res = retry(prove, before, **first)
+                row["verdict"] = res["verdict"]
+                if res["verdict"] == "error":
+                    print("  BEFORE:", res["before"])
+                    print("  AFTER:", res["after"])
                 row["right"] = oracle(item, root, issues[:1])
-            except sandbox.SandboxError:
+            except sandbox.SandboxError as e:
+                print("  SANDBOX:", e)
                 row["verdict"] = "error"
             except LLMError as e:
                 if e.code == 429:
                     raise
+                print("  LLM:", e)
                 row["verdict"] = "error"
         return row
 
