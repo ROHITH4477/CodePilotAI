@@ -94,23 +94,28 @@ def judge(before, after):
     return "error"
 
 
-def verify(url, file, name, line, issue, old, new):
+def prove(before, file, name, line, issue, old, new):
+    after = before.parent / "after"
+    shutil.copytree(before, after, symlinks=True)
+    src = patch(after, file, line, old, new)
+    tests = write_tests(file, name, issue, old, new, src)
+    results = []
+    for folder in (before, after):
+        path = folder / TEST
+        path.unlink(missing_ok=True)
+        path.write_text(tests, encoding="utf-8")
+        results.append(run(folder))
+    (b, blog), (a, alog) = results
+    return {"verdict": judge(b, a), "tests": tests, "before": blog, "after": alog}
+
+
+def verify(url, **fix):
     with tempfile.TemporaryDirectory() as d:
         root = Path(d).resolve()
         root.chmod(0o755)
-        before, after = root / "before", root / "after"
+        before = root / "before"
         try:
             subprocess.run(["git", "clone", "--depth", "1", url, str(before)], check=True, capture_output=True, timeout=120)
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
             raise SandboxError(400, "clone failed")
-        shutil.copytree(before, after, symlinks=True)
-        src = patch(after, file, line, old, new)
-        tests = write_tests(file, name, issue, old, new, src)
-        results = []
-        for folder in (before, after):
-            path = folder / TEST
-            path.unlink(missing_ok=True)
-            path.write_text(tests, encoding="utf-8")
-            results.append(run(folder))
-    (b, blog), (a, alog) = results
-    return {"verdict": judge(b, a), "tests": tests, "before": blog, "after": alog}
+        return prove(before, **fix)
