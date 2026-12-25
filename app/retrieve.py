@@ -68,6 +68,7 @@ def search(rid, query, k=5):
         m = metas[i]
         return {
             **{key: m[key] for key in ("name", "cls", "file", "start", "end")},
+            "kind": m.get("kind", "function"),
             "code": docs[i],
         }
 
