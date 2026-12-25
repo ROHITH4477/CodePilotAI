@@ -4,9 +4,10 @@ from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from .analyze import LLMError, analyze
-from .index import index
+from .index import db, index
 from .ingest import ingest
 from .retrieve import search
+from .sandbox import SandboxError, verify
 
 app = FastAPI(title="CodePilot AI")
 
@@ -21,6 +22,15 @@ class Repo(BaseModel):
 class Review(BaseModel):
     query: str = Field(min_length=1, examples=["escape html characters"])
     k: int = Field(5, ge=1, le=10)
+
+
+class Fix(BaseModel):
+    file: str
+    name: str
+    line: int = Field(ge=1)
+    issue: str
+    old: str = Field(min_length=1)
+    new: str
 
 
 @app.post("/repos")
@@ -52,3 +62,19 @@ def review(rid: str, body: Review):
         if type(e).__name__ in ("NotFoundError", "InvalidCollectionException"):
             raise HTTPException(404, "not found")
         raise
+
+
+@app.post("/repos/{rid}/verify")
+def check_fix(rid: str, fix: Fix):
+    try:
+        url = (db.get_collection(rid).metadata or {}).get("url")
+    except Exception as e:
+        if type(e).__name__ in ("NotFoundError", "InvalidCollectionException"):
+            raise HTTPException(404, "not found")
+        raise
+    if not url:
+        raise HTTPException(409, "old index, run POST /repos again")
+    try:
+        return verify(url, **fix.model_dump())
+    except (LLMError, SandboxError) as e:
+        raise HTTPException(e.code, str(e))

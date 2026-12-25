@@ -26,7 +26,7 @@ class LLMError(Exception):
         self.code = code
 
 
-def ask(text):
+def ask(text, prompt=PROMPT):
     key = os.getenv("LLM_API_KEY")
     if not key:
         raise LLMError(500, "LLM_API_KEY is not set")
@@ -37,7 +37,7 @@ def ask(text):
             json={
                 "model": os.getenv("LLM_MODEL", MODEL),
                 "messages": [
-                    {"role": "system", "content": PROMPT},
+                    {"role": "system", "content": prompt},
                     {"role": "user", "content": text},
                 ],
                 "response_format": {"type": "json_object"},

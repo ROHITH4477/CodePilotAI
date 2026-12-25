@@ -10,7 +10,7 @@ def index(url, chunks):
     rid = "r" + hashlib.sha1(key.encode()).hexdigest()[:12]
     if rid in [getattr(c, "name", c) for c in db.list_collections()]:
         db.delete_collection(rid)
-    col = db.create_collection(rid, metadata={"hnsw:space": "cosine"})
+    col = db.create_collection(rid, metadata={"hnsw:space": "cosine", "url": url})
     for i in range(0, len(chunks), 500):
         part = chunks[i : i + 500]
         col.add(
