@@ -1,16 +1,19 @@
 import subprocess
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
+from .index import index, search
 from .ingest import ingest
 
 app = FastAPI(title="CodePilot AI")
-store = {}
 
 
 class Repo(BaseModel):
-    url: str = Field(pattern=r"^https://github\.com/[\w.-]+/[\w.-]+/?$")
+    url: str = Field(
+        pattern=r"^https://github\.com/[\w.-]+/[\w.-]+/?$",
+        examples=["https://github.com/pallets/markupsafe"],
+    )
 
 
 @app.post("/repos")
@@ -19,13 +22,14 @@ def add(repo: Repo):
         chunks = ingest(repo.url)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
         raise HTTPException(400, "clone failed")
-    rid = len(store) + 1
-    store[rid] = chunks
-    return {"id": rid, "chunks": len(chunks)}
+    return {"id": index(repo.url, chunks), "chunks": len(chunks)}
 
 
-@app.get("/repos/{rid}")
-def get(rid: int):
-    if rid not in store:
-        raise HTTPException(404, "not found")
-    return store[rid]
+@app.get("/repos/{rid}/search")
+def find(rid: str, q: str = Query(min_length=1), k: int = Query(5, ge=1, le=20)):
+    try:
+        return search(rid, q, k)
+    except Exception as e:
+        if type(e).__name__ in ("NotFoundError", "InvalidCollectionException"):
+            raise HTTPException(404, "not found")
+        raise
