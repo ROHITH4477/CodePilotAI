@@ -26,7 +26,7 @@ class LLMError(Exception):
         self.code = code
 
 
-def ask(text, prompt=PROMPT):
+def ask(text, prompt=PROMPT, js=True):
     key = os.getenv("LLM_API_KEY")
     if not key:
         raise LLMError(500, "LLM_API_KEY is not set")
@@ -40,7 +40,7 @@ def ask(text, prompt=PROMPT):
                     {"role": "system", "content": prompt},
                     {"role": "user", "content": text},
                 ],
-                "response_format": {"type": "json_object"},
+                **({"response_format": {"type": "json_object"}} if js else {}),
                 "temperature": 0.1,
             },
             timeout=90,

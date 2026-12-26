@@ -4,20 +4,20 @@
   "max_neg:with": {
    "found": true,
    "fixed": true,
-   "verdict": "error",
-   "right": null
+   "verdict": "verified",
+   "right": true
   },
   "max_neg:without": {
-   "found": true,
-   "fixed": true,
-   "verdict": null,
-   "right": null
-  },
-  "shared_default:with": {
    "found": false,
    "fixed": false,
    "verdict": null,
    "right": null
+  },
+  "shared_default:with": {
+   "found": true,
+   "fixed": true,
+   "verdict": "verified",
+   "right": true
   },
   "shared_default:without": {
    "found": true,
@@ -39,9 +39,9 @@
   },
   "discount:with": {
    "found": true,
-   "fixed": true,
-   "verdict": "error",
-   "right": null
+   "fixed": false,
+   "verdict": "verified",
+   "right": false
   },
   "discount:without": {
    "found": true,
@@ -52,8 +52,8 @@
   "leap:with": {
    "found": true,
    "fixed": true,
-   "verdict": "error",
-   "right": null
+   "verdict": "verified",
+   "right": true
   },
   "leap:without": {
    "found": true,
@@ -76,8 +76,8 @@
   "chunks:with": {
    "found": true,
    "fixed": true,
-   "verdict": "error",
-   "right": null
+   "verdict": "verified",
+   "right": true
   },
   "chunks:without": {
    "found": false,
@@ -88,34 +88,22 @@
   "dedupe:with": {
    "found": true,
    "fixed": true,
-   "verdict": "error",
-   "right": null
+   "verdict": "failed",
+   "right": true
   },
   "dedupe:without": {
-   "found": true,
-   "fixed": true,
+   "found": false,
+   "fixed": false,
    "verdict": null,
    "right": null
   },
   "palindrome:with": {
-   "found": false,
-   "fixed": false,
-   "verdict": null,
-   "right": null
-  },
-  "palindrome:without": {
-   "found": false,
-   "fixed": false,
-   "verdict": null,
-   "right": null
-  },
-  "remove_loop:with": {
    "found": true,
    "fixed": true,
-   "verdict": "error",
-   "right": null
+   "verdict": "verified",
+   "right": true
   },
-  "remove_loop:without": {
+  "palindrome:without": {
    "found": false,
    "fixed": false,
    "verdict": null,
@@ -136,8 +124,8 @@
   "none_user:with": {
    "found": true,
    "fixed": true,
-   "verdict": "error",
-   "right": null
+   "verdict": "verified",
+   "right": true
   },
   "none_user:without": {
    "found": false,
@@ -148,8 +136,8 @@
   "swapped:with": {
    "found": true,
    "fixed": true,
-   "verdict": "error",
-   "right": null
+   "verdict": "verified",
+   "right": true
   },
   "swapped:without": {
    "found": false,
@@ -158,10 +146,10 @@
    "right": null
   },
   "inplace:with": {
-   "found": true,
-   "fixed": true,
-   "verdict": "verified",
-   "right": true
+   "found": false,
+   "fixed": false,
+   "verdict": null,
+   "right": null
   },
   "inplace:without": {
    "found": false,
@@ -172,19 +160,13 @@
   "fraction:with": {
    "found": true,
    "fixed": true,
-   "verdict": "error",
-   "right": null
+   "verdict": "verified",
+   "right": true
   },
   "fraction:without": {
    "found": false,
    "fixed": false,
    "verdict": null,
-   "right": null
-  },
-  "millis:with": {
-   "found": true,
-   "fixed": true,
-   "verdict": "error",
    "right": null
   },
   "millis:without": {
@@ -193,23 +175,17 @@
    "verdict": null,
    "right": null
   },
-  "sentinel:with": {
-   "found": false,
-   "fixed": false,
-   "verdict": null,
-   "right": null
-  },
   "sentinel:without": {
-   "found": false,
-   "fixed": false,
+   "found": true,
+   "fixed": true,
    "verdict": null,
    "right": null
   },
   "exclusive:with": {
    "found": true,
    "fixed": true,
-   "verdict": "error",
-   "right": null
+   "verdict": "verified",
+   "right": true
   },
   "exclusive:without": {
    "found": false,
@@ -232,11 +208,11 @@
   "status:with": {
    "found": true,
    "fixed": true,
-   "verdict": "error",
-   "right": null
+   "verdict": "verified",
+   "right": true
   },
   "status:without": {
-   "found": false,
+   "found": true,
    "fixed": false,
    "verdict": null,
    "right": null
@@ -296,8 +272,8 @@
    "right": null
   },
   "ok_default:without": {
-   "found": true,
-   "fixed": true,
+   "found": false,
+   "fixed": false,
    "verdict": null,
    "right": null
   },
@@ -316,8 +292,8 @@
   "ok_inplace:with": {
    "found": true,
    "fixed": true,
-   "verdict": "error",
-   "right": null
+   "verdict": "unproven",
+   "right": true
   },
   "ok_inplace:without": {
    "found": true,
@@ -350,16 +326,40 @@
    "right": null
   },
   "ok_window:with": {
+   "found": true,
+   "fixed": true,
+   "verdict": "verified",
+   "right": true
+  },
+  "ok_window:without": {
    "found": false,
    "fixed": false,
    "verdict": null,
    "right": null
   },
-  "ok_window:without": {
+  "remove_loop:with": {
+   "found": false,
+   "fixed": false,
+   "verdict": null,
+   "right": null
+  },
+  "remove_loop:without": {
    "found": true,
    "fixed": true,
    "verdict": null,
    "right": null
+  },
+  "millis:with": {
+   "found": true,
+   "fixed": true,
+   "verdict": "verified",
+   "right": true
+  },
+  "sentinel:with": {
+   "found": true,
+   "fixed": true,
+   "verdict": "verified",
+   "right": true
   }
  }
 }
